@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜燈謎大冒險 - 可愛卡通版</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts 圓體字型，營造可愛卡通氛圍 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂可愛卡通主題樣式與動畫 */
+        :root {
+            --bg-cream: #FFF8E7;
+            --lantern-red: #FF4D4D;
+            --lantern-dark: #D92626;
+            --sunny-yellow: #FFD166;
+            --warm-orange: #FF8C42;
+            --mint-green: #06D6A0;
+            --sky-blue: #4CC9F0;
+            --text-brown: #5A3A29;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-cream);
+            background-image: 
+                radial-gradient(#FFD166 2px, transparent 2px),
+                radial-gradient(#FF8C42 1.5px, #FFF8E7 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: var(--text-brown);
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 卡通立體按鈕效果 */
+        .btn-cartoon {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(90, 58, 41, 0.25);
+        }
+        .btn-cartoon:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(90, 58, 41, 0.25);
+        }
+        .btn-cartoon:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(90, 58, 41, 0.25);
+        }
+
+        /* 燈籠搖曳動畫 */
+        @keyframes swing {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(6deg); }
+        }
+        .animate-swing {
+            transform-origin: top center;
+            animation: swing 3s ease-in-out infinite;
+        }
+        .animate-swing-delay {
+            transform-origin: top center;
+            animation: swing 3.4s ease-in-out 0.8s infinite;
+        }
+
+        /* 吉祥物上下彈跳 */
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-mascot {
+            animation: floatBounce 2.2s ease-in-out infinite;
+        }
+
+        /* 答錯搖晃動畫 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        /* 答對彈出放大動畫 */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 彩帶飄落效果 */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 14px;
+            top: -20px;
+            z-index: 50;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+            }
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF0D4;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF8C42;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-6 relative">
+
+    <!-- 背景裝飾：左右掛燈籠 (SVG) -->
+    <div class="fixed top-0 left-3 sm:left-10 z-0 pointer-events-none animate-swing opacity-90">
+        <svg width="64" height="110" viewBox="0 0 80 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="0" x2="40" y2="25" stroke="#5A3A29" stroke-width="3"/>
+            <rect x="26" y="22" width="28" height="8" rx="4" fill="#FFD166" stroke="#5A3A29" stroke-width="2.5"/>
+            <ellipse cx="40" cy="62" rx="30" ry="34" fill="#FF4D4D" stroke="#5A3A29" stroke-width="3"/>
+            <path d="M40 28 C22 28, 22 96, 40 96" stroke="#FFD166" stroke-width="2" fill="none"/>
+            <path d="M40 28 C58 28, 58 96, 40 96" stroke="#FFD166" stroke-width="2" fill="none"/>
+            <text x="40" y="69" text-anchor="middle" fill="#FFD166" font-weight="900" font-size="22">福</text>
+            <rect x="26" y="94" width="28" height="8" rx="4" fill="#FFD166" stroke="#5A3A29" stroke-width="2.5"/>
+            <line x1="33" y1="102" x2="31" y2="128" stroke="#FF4D4D" stroke-width="3" stroke-linecap="round"/>
+            <line x1="40" y1="102" x2="40" y2="132" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+            <line x1="47" y1="102" x2="49" y2="128" stroke="#FF4D4D" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="fixed top-0 right-3 sm:right-10 z-0 pointer-events-none animate-swing-delay opacity-90">
+        <svg width="64" height="110" viewBox="0 0 80 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="0" x2="40" y2="25" stroke="#5A3A29" stroke-width="3"/>
+            <rect x="26" y="22" width="28" height="8" rx="4" fill="#FFD166" stroke="#5A3A29" stroke-width="2.5"/>
+            <ellipse cx="40" cy="62" rx="30" ry="34" fill="#FF8C42" stroke="#5A3A29" stroke-width="3"/>
+            <path d="M40 28 C22 28, 22 96, 40 96" stroke="#FFF8E7" stroke-width="2" fill="none"/>
+            <path d="M40 28 C58 28, 58 96, 40 96" stroke="#FFF8E7" stroke-width="2" fill="none"/>
+            <text x="40" y="69" text-anchor="middle" fill="#FFF8E7" font-weight="900" font-size="22">樂</text>
+            <rect x="26" y="94" width="28" height="8" rx="4" fill="#FFD166" stroke="#5A3A29" stroke-width="2.5"/>
+            <line x1="33" y1="102" x2="31" y2="128" stroke="#FF8C42" stroke-width="3" stroke-linecap="round"/>
+            <line x1="40" y1="102" x2="40" y2="132" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+            <line x1="47" y1="102" x2="49" y2="128" stroke="#FF8C42" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <!-- 頂部導航列：音效開關 & 排行榜按鈕 -->
+    <header class="w-full max-w-3xl flex justify-between items-center z-10 mb-2">
+        <div class="flex items-center gap-2 bg-white/90 px-4 py-2 rounded-full border-3 border-[#5A3A29] shadow-sm">
+            <span class="text-xl">🏮</span>
+            <span class="font-black text-base sm:text-lg tracking-wide text-[#D92626]">元宵節猜燈謎大挑戰</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="btn-open-leaderboard" onclick="showLeaderboardModal()" class="btn-cartoon bg-[#FFD166] hover:bg-[#ffca4d] text-[#5A3A29] font-bold px-3 sm:px-4 py-2 rounded-full border-2 border-[#5A3A29] text-sm sm:text-base flex items-center gap-1.5 cursor-pointer">
+                <span>🏆</span>
+                <span>查看龍虎榜</span>
+            </button>
+            <button id="btn-sound-toggle" onclick="toggleSound()" class="btn-cartoon bg-white hover:bg-gray-50 text-[#5A3A29] font-bold p-2.5 rounded-full border-2 border-[#5A3A29] text-base cursor-pointer" title="切換音效">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- 主遊戲容器 -->
+    <main class="w-full max-w-2xl my-auto z-10">
+
+        <!-- ================= 第 1 頁：班級學號登入頁面 (Page 1: Student Login) ================= -->
+        <section id="screen-login" class="bg-white rounded-3xl border-4 border-[#5A3A29] p-5 sm:p-8 shadow-xl animate-pop">
+            <div class="text-center mb-6">
+                <!-- 可愛小燈兔吉祥物 SVG -->
+                <div class="inline-block animate-mascot mb-2">
+                    <svg width="104" height="104" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 兔耳朵 -->
+                        <ellipse cx="42" cy="30" rx="11" ry="26" transform="rotate(-12 42 30)" fill="#FFF" stroke="#5A3A29" stroke-width="3.5"/>
+                        <ellipse cx="42" cy="31" rx="5" ry="17" transform="rotate(-12 42 31)" fill="#FFB5B5"/>
+                        <ellipse cx="78" cy="30" rx="11" ry="26" transform="rotate(12 78 30)" fill="#FFF" stroke="#5A3A29" stroke-width="3.5"/>
+                        <ellipse cx="78" cy="31" rx="5" ry="17" transform="rotate(12 78 31)" fill="#FFB5B5"/>
+                        <!-- 頭與身體 -->
+                        <circle cx="60" cy="68" r="34" fill="#FFF" stroke="#5A3A29" stroke-width="3.5"/>
+                        <!-- 紅潤臉頰 -->
+                        <ellipse cx="38" cy="73" rx="6" ry="4" fill="#FF8C8C" opacity="0.7"/>
+                        <ellipse cx="82" cy="73" rx="6" ry="4" fill="#FF8C8C" opacity="0.7"/>
+                        <!-- 眼睛 -->
+                        <circle cx="47" cy="64" r="4.5" fill="#5A3A29"/>
+                        <circle cx="48.5" cy="62.5" r="1.5" fill="#FFF"/>
+                        <circle cx="73" cy="64" r="4.5" fill="#5A3A29"/>
+                        <circle cx="74.5" cy="62.5" r="1.5" fill="#FFF"/>
+                        <!-- 嘴巴 -->
+                        <path d="M54 74 Q60 80 66 74" stroke="#5A3A29" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <!-- 迷你小燈籠手持 -->
+                        <circle cx="96" cy="86" r="13" fill="#FF4D4D" stroke="#5A3A29" stroke-width="2.5"/>
+                        <line x1="96" y1="68" x2="96" y2="73" stroke="#5A3A29" stroke-width="2.5"/>
+                        <text x="96" y="90" text-anchor="middle" fill="#FFD166" font-size="11" font-weight="bold">謎</text>
+                    </svg>
+                </div>
+
+                <div class="inline-block bg-[#FFD166] text-[#5A3A29] font-black px-3.5 py-1 rounded-full border-2 border-[#5A3A29] text-xs sm:text-sm mb-2">
+                    步驟 1 / 2 • 玩家報到處
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-black text-[#FF4D4D] tracking-wider drop-shadow-sm mb-2">
+                    元宵節猜燈謎大挑戰
+                </h1>
+                <p class="text-sm sm:text-base font-bold text-[#7A5642]">
+                    歡迎來到小燈兔的燈謎樂園！請先輸入你的班別與學號，挑戰登上龍虎榜！
+                </p>
+            </div>
+
+            <!-- 班別與學號輸入區 -->
+            <div class="bg-[#FFF8E7] rounded-2xl border-3 border-[#FFD166] p-5 mb-6">
+                <p class="font-black text-center text-[#5A3A29] mb-4 text-base sm:text-lg">
+                    ✏️ 請輸入同學資料：
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-class" class="block text-sm font-black mb-1.5 text-[#5A3A29]">班別 (例如：3A、4B)</label>
+                        <input type="text" id="input-class" maxlength="6" placeholder="請輸入班別..." 
+                            class="w-full px-4 py-3 rounded-2xl border-3 border-[#5A3A29] bg-white font-black text-center text-lg sm:text-xl focus:outline-none focus:ring-4 focus:ring-[#FFD166] uppercase">
+                    </div>
+                    <div>
+                        <label for="input-student-id" class="block text-sm font-black mb-1.5 text-[#5A3A29]">學號 (例如：1、15)</label>
+                        <input type="number" id="input-student-id" min="1" max="99" placeholder="請輸入學號..." 
+                            class="w-full px-4 py-3 rounded-2xl border-3 border-[#5A3A29] bg-white font-black text-center text-lg sm:text-xl focus:outline-none focus:ring-4 focus:ring-[#FFD166]">
+                    </div>
+                </div>
+                <!-- 自訂驗證提示訊息 -->
+                <p id="start-error-msg" class="text-[#D92626] font-black text-sm text-center mt-3 hidden">
+                    ⚠️ 請先填寫「班別」和「學號」才能進入下一頁喔！
+                </p>
+            </div>
+
+            <!-- 第一頁按鈕組：下一步 & 查看龍虎榜 -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="goToDifficultyPage()" class="btn-cartoon flex-1 bg-[#FF4D4D] hover:bg-[#f23b3b] text-white font-black py-4 px-6 rounded-2xl border-3 border-[#5A3A29] text-lg sm:text-xl cursor-pointer flex items-center justify-center gap-2">
+                    <span>下一步：選擇難度</span>
+                    <span>➔</span>
+                </button>
+                <button onclick="showLeaderboardModal()" class="btn-cartoon bg-[#FFD166] hover:bg-[#ffc642] text-[#5A3A29] font-black py-4 px-6 rounded-2xl border-3 border-[#5A3A29] text-lg cursor-pointer flex items-center justify-center gap-2">
+                    <span>🏆</span>
+                    <span>查看龍虎榜</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= 第 2 頁：難度選擇頁面 (Page 2: Difficulty Selection) ================= -->
+        <section id="screen-difficulty" class="hidden bg-white rounded-3xl border-4 border-[#5A3A29] p-5 sm:p-8 shadow-xl animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="backToLoginPage()" class="btn-cartoon bg-[#FFF8E7] hover:bg-[#FFD166] text-[#5A3A29] font-black px-3.5 py-1.5 rounded-full border-2 border-[#5A3A29] text-xs sm:text-sm cursor-pointer">
+                    ⬅ 修改班別學號
+                </button>
+                <span class="bg-[#06D6A0]/25 text-[#5A3A29] font-black px-3.5 py-1 rounded-full border-2 border-[#5A3A29] text-xs sm:text-sm">
+                    步驟 2 / 2 • 選擇關卡
+                </span>
+            </div>
+
+            <!-- 專屬學生歡迎橫幅 -->
+            <div class="bg-gradient-to-r from-[#FFF8E7] via-[#FFD166]/40 to-[#FFF8E7] rounded-2xl border-3 border-[#FFD166] p-4 mb-6 text-center">
+                <div class="text-3xl mb-1">🐰🏮</div>
+                <h2 id="welcome-student-banner" class="text-2xl sm:text-3xl font-black text-[#D92626] mb-1">
+                    歡迎你，3A班 12號同學！
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-[#5A3A29]">
+                    共 5 題隨機燈謎，每題 20 分（滿分 100 分），每題限時 45 秒！請選擇挑戰難度：
+                </p>
+            </div>
+
+            <!-- 難度選擇卡片 -->
+            <div class="space-y-3.5">
+                <!-- 簡單模式 -->
+                <button onclick="startGame('easy')" class="btn-cartoon w-full bg-[#06D6A0] hover:bg-[#05c493] text-white p-4 rounded-2xl border-3 border-[#5A3A29] flex items-center justify-between cursor-pointer text-left">
+                    <div class="flex items-center gap-3.5">
+                        <span class="text-3xl bg-white/30 p-2.5 rounded-2xl">🌱</span>
+                        <div>
+                            <div class="font-black text-xl text-[#5A3A29]">簡單模式</div>
+                            <div class="text-xs sm:text-sm font-bold text-[#5A3A29]/90">每題提供 2 個選項的選擇題，輕鬆猜燈謎！</div>
+                        </div>
+                    </div>
+                    <span class="font-black text-base sm:text-lg text-[#5A3A29] bg-white/80 px-3.5 py-1.5 rounded-full shrink-0">開始 ➔</span>
+                </button>
+
+                <!-- 普通模式 -->
+                <button onclick="startGame('normal')" class="btn-cartoon w-full bg-[#FFD166] hover:bg-[#ffc642] text-[#5A3A29] p-4 rounded-2xl border-3 border-[#5A3A29] flex items-center justify-between cursor-pointer text-left">
+                    <div class="flex items-center gap-3.5">
+                        <span class="text-3xl bg-white/50 p-2.5 rounded-2xl">⭐</span>
+                        <div>
+                            <div class="font-black text-xl">普通模式</div>
+                            <div class="text-xs sm:text-sm font-bold text-[#5A3A29]/90">先以簡答題作答；若答錯，會出現鼓勵提示並提供 4 個選項！</div>
+                        </div>
+                    </div>
+                    <span class="font-black text-base sm:text-lg bg-white/85 px-3.5 py-1.5 rounded-full shrink-0">開始 ➔</span>
+                </button>
+
+                <!-- 噩夢模式 -->
+                <button onclick="startGame('nightmare')" class="btn-cartoon w-full bg-[#FF4D4D] hover:bg-[#f23b3b] text-white p-4 rounded-2xl border-3 border-[#5A3A29] flex items-center justify-between cursor-pointer text-left">
+                    <div class="flex items-center gap-3.5">
+                        <span class="text-3xl bg-white/25 p-2.5 rounded-2xl">🔥</span>
+                        <div>
+                            <div class="font-black text-xl">噩夢模式</div>
+                            <div class="text-xs sm:text-sm font-bold text-white/95">全程只有簡答題，沒有選項提示，挑戰最強大腦！</div>
+                        </div>
+                    </div>
+                    <span class="font-black text-base sm:text-lg text-[#FF4D4D] bg-white px-3.5 py-1.5 rounded-full shrink-0">開始 ➔</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= 第 3 頁：猜燈謎闖關頁面 (Page 3: Gameplay Screen) ================= -->
+        <section id="screen-game" class="hidden bg-white rounded-3xl border-4 border-[#5A3A29] p-4 sm:p-7 shadow-xl">
+            <!-- 頂部狀態欄：學生資料、題數、難度標籤、目前分數 -->
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-3 border-b-2 border-dashed border-[#FFD166]">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span id="badge-student-info" class="bg-[#FFD166] text-[#5A3A29] font-black px-3 py-1 rounded-full border-2 border-[#5A3A29] text-xs sm:text-sm">
+                        3A班 12號
+                    </span>
+                    <span id="badge-question-num" class="bg-[#FF8C42] text-white font-black px-3 py-1 rounded-full border-2 border-[#5A3A29] text-xs sm:text-sm">
+                        第 1 / 5 題
+                    </span>
+                    <span id="badge-difficulty" class="bg-[#FFF8E7] text-[#5A3A29] font-bold px-2.5 py-1 rounded-full border-2 border-[#5A3A29] text-xs">
+                        普通模式
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-[#FFF8E7] px-3.5 py-1 rounded-full border-2 border-[#5A3A29]">
+                    <span class="text-base">🌟</span>
+                    <span class="font-bold text-xs sm:text-sm text-[#5A3A29]">分數：</span>
+                    <span id="display-score" class="font-black text-lg sm:text-xl text-[#FF4D4D]">0</span>
+                    <span class="text-xs font-bold text-[#7A5642]">/ 100分</span>
+                </div>
+            </div>
+
+            <!-- 45秒倒數計時條 -->
+            <div class="mb-5">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-black mb-1">
+                    <span class="flex items-center gap-1 text-[#5A3A29]">
+                        ⏱️ 剩餘時間
+                    </span>
+                    <span id="timer-text" class="text-base sm:text-lg text-[#FF4D4D]">45 秒</span>
+                </div>
+                <div class="w-full h-4 bg-[#FFF0D4] rounded-full border-2 border-[#5A3A29] overflow-hidden p-0.5">
+                    <div id="timer-bar" class="h-full bg-[#06D6A0] rounded-full transition-all duration-300" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- 吉祥物小燈兔與對話氣泡 (鼓勵話語區) -->
+            <div class="flex items-center gap-3 mb-5 bg-[#FFF8E7] p-3 rounded-2xl border-2 border-[#FFD166]">
+                <div id="game-mascot" class="shrink-0 animate-mascot">
+                    <svg width="56" height="56" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="42" cy="30" rx="11" ry="26" transform="rotate(-12 42 30)" fill="#FFF" stroke="#5A3A29" stroke-width="4"/>
+                        <ellipse cx="42" cy="31" rx="5" ry="17" transform="rotate(-12 42 31)" fill="#FFB5B5"/>
+                        <ellipse cx="78" cy="30" rx="11" ry="26" transform="rotate(12 78 30)" fill="#FFF" stroke="#5A3A29" stroke-width="4"/>
+                        <ellipse cx="78" cy="31" rx="5" ry="17" transform="rotate(12 78 31)" fill="#FFB5B5"/>
+                        <circle cx="60" cy="68" r="34" fill="#FFF" stroke="#5A3A29" stroke-width="4"/>
+                        <ellipse cx="38" cy="73" rx="6" ry="4" fill="#FF8C8C" opacity="0.7"/>
+                        <ellipse cx="82" cy="73" rx="6" ry="4" fill="#FF8C8C" opacity="0.7"/>
+                        <circle cx="47" cy="64" r="4.5" fill="#5A3A29"/>
+                        <circle cx="73" cy="64" r="4.5" fill="#5A3A29"/>
+                        <path d="M54 74 Q60 80 66 74" stroke="#5A3A29" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </div>
+                <div class="relative bg-white px-4 py-2.5 rounded-2xl border-2 border-[#5A3A29] flex-1 shadow-sm">
+                    <p id="mascot-speech" class="font-bold text-sm sm:text-base text-[#5A3A29] leading-snug">
+                        仔細讀一讀燈謎題目，你一定猜得到的！加油！✨
+                    </p>
+                </div>
+            </div>
+
+            <!-- 燈謎題目卡片 -->
+            <div id="riddle-card" class="bg-gradient-to-b from-[#FF4D4D] to-[#D92626] text-white rounded-3xl border-4 border-[#5A3A29] p-5 sm:p-7 mb-6 shadow-md relative overflow-hidden">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="riddle-category" class="bg-[#FFD166] text-[#5A3A29] text-xs font-black px-3 py-1 rounded-full">
+                        猜物品
+                    </span>
+                    <span class="text-white/80 text-xs font-bold">猜一猜是什麼？</span>
+                </div>
+                <p id="riddle-question" class="text-xl sm:text-2xl font-black leading-relaxed tracking-wide my-2">
+                    題目載入中...
+                </p>
+                <div id="riddle-hint" class="mt-3 text-xs sm:text-sm font-bold text-[#FFD166] bg-black/20 inline-block px-3 py-1 rounded-xl">
+                    💡 提示：兩個字
+                </div>
+            </div>
+
+            <!-- 作答區 A：簡答輸入框 (普通模式第一階段 & 噩夢模式) -->
+            <div id="area-short-answer" class="hidden space-y-3">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="input-short-answer" placeholder="請在這裡輸入謎底..." autocomplete="off"
+                        class="flex-1 px-4 py-3.5 rounded-2xl border-3 border-[#5A3A29] bg-[#FFF8E7] font-black text-lg sm:text-xl text-center focus:outline-none focus:ring-4 focus:ring-[#FFD166]">
+                    <button id="btn-submit-short" onclick="submitShortAnswer()" class="btn-cartoon bg-[#06D6A0] hover:bg-[#05c493] text-[#5A3A29] font-black px-6 py-3.5 rounded-2xl border-3 border-[#5A3A29] text-lg cursor-pointer">
+                        送出答案 ✨
+                    </button>
+                </div>
+                <p id="short-empty-warning" class="text-center text-xs sm:text-sm font-black text-[#D92626] hidden">
+                    ✏️ 請先輸入你的答案再按「送出答案」喔！
+                </p>
+            </div>
+        <!-- ================= 第 4 頁：結算與班級龍虎榜頁面 (Page 4: Results & Ranking) ================= -->
+        <section id="screen-result" class="hidden bg-white rounded-3xl border-4 border-[#5A3A29] p-5 sm:p-8 shadow-xl text-center animate-pop">
+            <div class="text-5xl sm:text-6xl mb-2" id="result-trophy">🏆</div>
+            <div class="inline-block bg-[#FFD166] text-[#5A3A29] font-black px-4 py-1 rounded-full border-2 border-[#5A3A29] text-sm mb-2" id="result-player-info">
+                3A 班 12 號 • 普通模式
+            </div>
+            <h2 id="result-title" class="text-3xl sm:text-4xl font-black text-[#FF4D4D] mb-2">
+                猜謎小天才！
+            </h2>
+            <p id="result-encouragement" class="font-bold text-[#7A5642] text-sm sm:text-base mb-5">
+                太棒了！你成功解開了所有燈謎，小燈兔為你拍拍手！
+            </p>
+
+            <!-- 分數與用時卡片 -->
+            <div class="grid grid-cols-2 gap-4 bg-[#FFF8E7] p-4 rounded-2xl border-3 border-[#5A3A29] mb-6">
+                <div class="border-r-2 border-dashed border-[#FFD166]">
+                    <div class="text-xs sm:text-sm font-bold text-[#7A5642]">最終得分</div>
+                    <div class="text-3xl sm:text-4xl font-black text-[#FF4D4D] mt-1">
+                        <span id="final-score">100</span> <span class="text-base text-[#5A3A29]">分</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-xs sm:text-sm font-bold text-[#7A5642]">總共耗時</div>
+                    <div class="text-3xl sm:text-4xl font-black text-[#06D6A0] mt-1">
+                        <span id="final-time">42</span> <span class="text-base text-[#5A3A29]">秒</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 本局答題回顧 -->
+            <div class="text-left mb-6">
+                <h3 class="font-black text-base text-[#5A3A29] mb-2">📋 本局謎題回顧：</h3>
+                <div id="result-review-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                    <!-- 動態生成每題對錯 -->
+                </div>
+            </div>
+
+            <!-- 內嵌班級學號龍虎榜 -->
+            <div class="text-left bg-[#FFF8E7] rounded-2xl border-3 border-[#5A3A29] p-4 mb-6">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <h3 class="font-black text-lg text-[#FF4D4D] flex items-center gap-1.5">
+                        <span>🏆</span>
+                        <span>班級學號龍虎榜</span>
+                    </h3>
+                    <!-- 難度篩選標籤 -->
+                    <div class="flex gap-1 bg-white p-1 rounded-xl border-2 border-[#FFD166]">
+                        <button onclick="renderInlineLeaderboard('all')" id="inline-tab-all" class="inline-lb-tab px-2.5 py-1 rounded-lg font-black text-xs bg-[#FF8C42] text-white cursor-pointer">全部</button>
+                        <button onclick="renderInlineLeaderboard('easy')" id="inline-tab-easy" class="inline-lb-tab px-2.5 py-1 rounded-lg font-bold text-xs text-[#5A3A29] cursor-pointer">🌱簡單</button>
+                        <button onclick="renderInlineLeaderboard('normal')" id="inline-tab-normal" class="inline-lb-tab px-2.5 py-1 rounded-lg font-bold text-xs text-[#5A3A29] cursor-pointer">⭐普通</button>
+                        <button onclick="renderInlineLeaderboard('nightmare')" id="inline-tab-nightmare" class="inline-lb-tab px-2.5 py-1 rounded-lg font-bold text-xs text-[#5A3A29] cursor-pointer">🔥噩夢</button>
+                    </div>
+                </div>
+
+                <div class="overflow-y-auto max-h-52 bg-white rounded-xl border-2 border-[#FFD166] p-2">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-[#5A3A29] text-xs text-[#7A5642]">
+                                <th class="py-1.5 px-2">排名</th>
+                                <th class="py-1.5 px-2">班別</th>
+                                <th class="py-1.5 px-2">學號</th>
+                                <th class="py-1.5 px-2">難度</th>
+                                <th class="py-1.5 px-2 text-right">分數</th>
+                                <th class="py-1.5 px-2 text-right">用時</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inline-leaderboard-body" class="text-xs sm:text-sm font-bold divide-y divide-[#FFF0D4]">
+                            <!-- 動態填入排名資料 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 操作按鈕：再玩一次(重新選難度) & 切換同學(返回首頁) -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="playAgainSameStudent()" class="btn-cartoon flex-1 bg-[#06D6A0] hover:bg-[#05c493] text-[#5A3A29] font-black px-5 py-3.5 rounded-2xl border-3 border-[#5A3A29] text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2">
+                    <span>🔄</span>
+                    <span>再玩一次 (重新選難度)</span>
+                </button>
+                <button onclick="switchStudentToLogin()" class="btn-cartoon flex-1 bg-[#FFD166] hover:bg-[#ffc642] text-[#5A3A29] font-black px-5 py-3.5 rounded-2xl border-3 border-[#5A3A29] text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2">
+                    <span>👋</span>
+                    <span>切換同學 (返回首頁)</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= 排行榜彈窗 (Leaderboard Modal - 供登入頁隨時查閱) ================= -->
+    <div id="modal-leaderboard" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white w-full max-w-xl rounded-3xl border-4 border-[#5A3A29] p-5 sm:p-6 shadow-2xl animate-pop max-h-[88vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl sm:text-3xl">🏆</span>
+                    <h2 class="text-2xl font-black text-[#FF4D4D]">班級學號龍虎榜</h2>
+                </div>
+                <button onclick="closeLeaderboardModal()" class="btn-cartoon bg-[#FF4D4D] text-white font-black w-9 h-9 rounded-full border-2 border-[#5A3A29] flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 難度篩選標籤 -->
+            <div class="flex gap-1.5 sm:gap-2 mb-4 bg-[#FFF8E7] p-1.5 rounded-2xl border-2 border-[#FFD166]">
+                <button onclick="filterLeaderboard('all')" id="tab-all" class="lb-tab flex-1 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-[#FF8C42] text-white cursor-pointer">全部</button>
+                <button onclick="filterLeaderboard('easy')" id="tab-easy" class="lb-tab flex-1 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-[#5A3A29] cursor-pointer">🌱 簡單</button>
+                <button onclick="filterLeaderboard('normal')" id="tab-normal" class="lb-tab flex-1 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-[#5A3A29] cursor-pointer">⭐ 普通</button>
+                <button onclick="filterLeaderboard('nightmare')" id="tab-nightmare" class="lb-tab flex-1 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-[#5A3A29] cursor-pointer">🔥 噩夢</button>
+            </div>
+
+            <!-- 排行榜列表 -->
+            <div class="overflow-y-auto flex-1 pr-1">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-[#5A3A29] text-xs sm:text-sm text-[#7A5642]">
+                            <th class="py-2 px-2">排名</th>
+                            <th class="py-2 px-2">班別</th>
+                            <th class="py-2 px-2">學號</th>
+                            <th class="py-2 px-2">難度</th>
+                            <th class="py-2 px-2 text-right">分數</th>
+                            <th class="py-2 px-2 text-right">用時</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body" class="text-sm sm:text-base font-bold divide-y divide-[#FFF0D4]">
+                        <!-- 動態填入排名資料 -->
+                    </tbody>
+                </table>
+                <div id="leaderboard-empty" class="hidden text-center py-8 text-[#7A5642] font-bold">
+                    目前還沒有這個難度的紀錄，快來搶下第一名吧！🎉
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="text-center text-xs font-bold text-[#7A5642]/80 mt-4 z-10">
+        🏮 小三、小四元宵節猜燈謎互動遊戲 • 快樂學習每一天 🐰
+    </footer>
+
+    <!-- 遊戲邏輯與音效引擎 -->
+    <script>
+        /* ==========================================================================
+           1. 燈謎題庫 (專為 P3-P4 設計，包含生活物品、動物、自然、節日、簡單字謎)
+           ========================================================================== */
+        const RIDDLE_BANK = [
+            {
+                id: 1,
+                category: "節日美食",
+                question: "白白胖胖像月亮，熱水裡面游呀游，咬開一口甜滋滋，黑芝麻在裡頭。",
+                hint: "元宵節必吃的食物（兩個字）",
+                answer: "湯圓",
+                acceptAnswers: ["湯圓", "元宵"],
+                options: ["湯圓", "餃子", "包子", "魚蛋"]
+            },
+            {
+                id: 2,
+                category: "節日物品",
+                question: "身穿紅紅大花襖，晚上高高掛半空，肚子裡面亮晶晶，照亮黑夜真熱鬧。",
+                hint: "元宵節大家提著走的物品（兩個字）",
+                answer: "燈籠",
+                acceptAnswers: ["燈籠", "花燈"],
+                options: ["燈籠", "氣球", "雨傘", "風箏"]
+            },
+            {
+                id: 3,
+                category: "可愛動物",
+                question: "耳朵長長尾巴短，紅紅眼睛真可愛，最愛蹦蹦又跳跳，看見蘿蔔笑開懷。",
+                hint: "一種可愛的小動物（兩個字）",
+                answer: "兔子",
+                acceptAnswers: ["兔子", "兔", "白兔", "小白兔"],
+                options: ["兔子", "小貓", "松鼠", "袋鼠"]
+            },
+            {
+                id: 4,
+                category: "文具用品",
+                question: "穿著木頭花外衣，尖尖嘴巴黑黑心，每次幫你寫作業，身體就會變矮小。",
+                hint: "筆袋裡一定有的文具（兩個字）",
+                answer: "鉛筆",
+                acceptAnswers: ["鉛筆"],
+                options: ["鉛筆", "擦膠", "間尺", "剪刀"]
+            },
+            {
+                id: 5,
+                category: "自然現象",
+                question: "沒有翅膀天上飛，沒有眼睛會流淚，太陽出來它就笑，變成黑臉就下雨。",
+                hint: "天空中的自然景物（一個字或兩個字）",
+                answer: "雲",
+                acceptAnswers: ["雲", "白雲", "雲朵", "烏雲"],
+                options: ["雲", "風", "彩虹", "星星"]
+            },
+            {
+                id: 6,
+                category: "日常用品",
+                question: "有面沒有口，有腳沒有手，雖有四隻腳，自己不會走。",
+                hint: "家裡和課室都有的傢俱（兩個字）",
+                answer: "桌子",
+                acceptAnswers: ["桌子", "書桌", "餐桌"],
+                options: ["桌子", "椅子", "床", "櫃子"]
+            },
+            {
+                id: 7,
+                category: "自然天體",
+                question: "有時圓圓像銀盤，有時彎彎像小船，白天躲起來睡覺，晚上出來掛天邊。",
+                hint: "晚上的天空中可以看到（兩個字）",
+                answer: "月亮",
+                acceptAnswers: ["月亮", "月球", "明月"],
+                options: ["月亮", "太陽", "星星", "地球"]
+            },
+            {
+                id: 8,
+                category: "日常用品",
+                question: "天晴它就躲起來，下雨它就開花朵，幫你遮風又擋雨，出門帶它最安心。",
+                hint: "下雨天出門必備（兩個字）",
+                answer: "雨傘",
+                acceptAnswers: ["雨傘", "傘", "遮"],
+                options: ["雨傘", "雨衣", "帽子", "書包"]
+            },
+            {
+                id: 9,
+                category: "日常用品",
+                question: "你笑它也笑，你哭它也哭，每天早上照一照，看看臉蛋洗淨沒有。",
+                hint: "浴室或梳妝台上的物品（兩個字）",
+                answer: "鏡子",
+                acceptAnswers: ["鏡子", "鏡"],
+                options: ["鏡子", "相片", "玻璃", "電視"]
+            },
+            {
+                id: 10,
+                category: "可愛動物",
+                question: "身穿硬甲殼，八隻腳橫著走，舉起兩把大剪刀，最愛住在海邊沙灘。",
+                hint: "橫著走路的水生動物（兩個字）",
+                answer: "螃蟹",
+                acceptAnswers: ["螃蟹", "蟹"],
+                options: ["螃蟹", "龍蝦", "烏龜", "章魚"]
+            },
+            {
+                id: 11,
+                category: "自然天體",
+                question: "一閃一閃亮晶晶，好像無數小眼睛，晚上掛在黑夜裡，陪著月亮眨眼睛。",
+                hint: "夜空中會發光的小點點（兩個字）",
+                answer: "星星",
+                acceptAnswers: ["星星", "星", "繁星"],
+                options: ["星星", "螢火蟲", "路燈", "月亮"]
+            },
+            {
+                id: 12,
+                category: "美味水果",
+                question: "身穿綠衣裳，肚裡紅瓤瓤，生的兒子多，個個黑臉龐。",
+                hint: "夏天最消暑的大水果（兩個字）",
+                answer: "西瓜",
+                acceptAnswers: ["西瓜"],
+                options: ["西瓜", "哈密瓜", "蘋果", "火龍果"]
+            },
+            {
+                id: 13,
+                category: "自然現象",
+                question: "一座七彩小天橋，雨過天晴掛高空，紅橙黃綠藍靛紫，看得見卻摸不著。",
+                hint: "下雨後太陽出來時出現（兩個字）",
+                answer: "彩虹",
+                acceptAnswers: ["彩虹", "虹"],
+                options: ["彩虹", "白雲", "風箏", "極光"]
+            },
+            {
+                id: 14,
+                category: "日常用品",
+                question: "小小一支長又長，滿頭白毛排成行，早晚刷刷白牙齒，細菌通通跑光光。",
+                hint: "每天刷牙必用的工具（兩個字）",
+                answer: "牙刷",
+                acceptAnswers: ["牙刷"],
+                options: ["牙刷", "牙膏", "梳子", "毛巾"]
+            },
+            {
+                id: 15,
+                category: "日常用品",
+                question: "圓圓臉蛋三根針，整天忙著轉圈圈，滴答滴答提醒你，上學千萬別遲到。",
+                hint: "牆上或床頭看時間的物品（兩個字）",
+                answer: "時鐘",
+                acceptAnswers: ["時鐘", "鬧鐘", "鐘"],
+                options: ["時鐘", "手錶", "風扇", "鏡子"]
+            },
+            {
+                id: 16,
+                category: "節日物品",
+                question: "紅紅紙筒一串串，過年過節劈啪響，嚇跑年獸真熱鬧，滿地紅紙喜洋洋。",
+                hint: "節日慶祝時會發出聲響（兩個字）",
+                answer: "鞭炮",
+                acceptAnswers: ["鞭炮", "炮仗", "爆竹"],
+                options: ["鞭炮", "煙花", "蠟燭", "紅包"]
+            },
+            {
+                id: 17,
+                category: "趣味字謎",
+                question: "左邊一個「日」，右邊一個「月」，合在一起光明亮。",
+                hint: "猜一個中文字（一個字）",
+                answer: "明",
+                acceptAnswers: ["明", "明字"],
+                options: ["明", "晴", "早", "星"]
+            },
+            {
+                id: 18,
+                category: "趣味字謎",
+                question: "一口吃掉牛尾巴，猜一個中文字！",
+                hint: "「牛」字下面加一個「口」（一個字）",
+                answer: "告",
+                acceptAnswers: ["告", "告字"],
+                options: ["告", "生", "先", "物"]
+            }
+        ];
+
+        /* ==========================================================================
+           2. 鼓勵話語庫 (讓遊戲充滿正能量與趣味)
+           ========================================================================== */
+        const ENCOURAGEMENTS = {
+            start: [
+                "小燈兔為你加油！仔細想想，你一定行！✨",
+                "深呼吸，讀清楚題目的每一個線索喔！🐰",
+                "聰明的你準備好了嗎？謎底就藏在句子裡！"
+            ],
+            correct: [
+                "太厲害了！你真是猜謎小天才！🎉",
+                "答對啦！腦筋轉得真快，給你一個大讚！👍",
+                "好棒喔！完全難不倒你，繼續保持！🌟",
+                "賓果！小燈兔為你歡呼拍拍手！🥳",
+                "哇！這麼快就猜到了，太強了吧！✨"
+            ],
+            secondChance: [
+                "差一點點！別灰心，小燈兔給你四個提示選選看！💪",
+                "沒關係，小燈兔給你四個提示選項，再挑戰一次！🐰",
+                "加油加油！看看下面四個選項，答案就在裡面喔！✨"
+            ],
+            wrong: [
+                "沒關係，這題比較有挑戰性，下一題一定行！🌈",
+                "學到一個新燈謎啦！繼續加油往前衝！💪",
+                "別氣餒，失敗是成功之母，下一題我們拿回來！🌟"
+            ],
+            timeout: [
+                "時間到囉！沒關係，我們一起看看謎底是什麼吧！⏰",
+                "差一點點時間！下一題我們加快一點點速度喔！🐰"
+            ],
+            lowTime: [
+                "時間剩下不多囉，快快選出你的答案吧！⏳"
+            ]
+        };
+
+        /* ==========================================================================
+           3. Web Audio API 可愛音效生成器 (免外部檔案，穩定運作)
+           ========================================================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                initAudio();
+                playTone(523.25, 'sine', 0.1);
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // 忽略音訊播放錯誤
+            }
+        }
+
+        function playSoundEffect(effect) {
+            if (!soundEnabled) return;
+            if (effect === 'click') {
+                playTone(600, 'sine', 0.08);
+            } else if (effect === 'correct') {
+                // 歡快三連音 (Do - Mi - Sol - High Do)
+                playTone(523.25, 'triangle', 0.12, 0);
+                playTone(659.25, 'triangle', 0.12, 0.1);
+                playTone(783.99, 'triangle', 0.12, 0.2);
+                playTone(1046.50, 'triangle', 0.28, 0.3);
+            } else if (effect === 'wrong') {
+                // 溫和提示音
+                playTone(330, 'sine', 0.18, 0);
+                playTone(261.63, 'sine', 0.28, 0.16);
+            } else if (effect === 'tick') {
+                playTone(880, 'sine', 0.05, 0);
+            } else if (effect === 'win') {
+                // 勝利號角
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+                notes.forEach((n, i) => playTone(n, 'triangle', 0.22, times[i]));
+            }
+        }
+
+        /* ==========================================================================
+           4. 遊戲狀態管理
+           ========================================================================== */
+        const GAME_TIME_LIMIT = 45; // 每題限時45秒
+        const TOTAL_QUESTIONS = 5;  // 每局5題
+        const POINTS_PER_Q = 20;    // 每題20分
+
+        let gameState = {
+            studentClass: '',
+            studentId: '',
+            difficulty: 'normal', // 'easy' | 'normal' | 'nightmare'
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            timeLeft: GAME_TIME_LIMIT,
+            totalTimeUsed: 0,
+            timerInterval: null,
+            normalSecondChanceUsed: false,
+            isAnswered: false,
+            history: []
+        };
+
+        const DIFFICULTY_LABELS = {
+            easy: '🌱 簡單模式',
+            normal: '⭐ 普通模式',
+            nightmare: '🔥 噩夢模式'
+        };
+
+        /* ==========================================================================
+           5. 畫面切換與開始遊戲流程 (4 頁式闖關導航)
+           ========================================================================== */
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 支援在登入頁按 Enter 直接進入第 2 頁
+        document.getElementById('input-class').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') document.getElementById('input-student-id').focus();
+        });
+        document.getElementById('input-student-id').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') goToDifficultyPage();
+        });
+
+        // 第 1 頁 -> 第 2 頁：驗證班別與學號
+        function goToDifficultyPage() {
+            const classInput = document.getElementById('input-class').value.trim().toUpperCase();
+            const idInput = document.getElementById('input-student-id').value.trim();
+            const errorMsg = document.getElementById('start-error-msg');
+
+            if (!classInput || !idInput) {
+                errorMsg.classList.remove('hidden');
+                const loginCard = document.getElementById('screen-login');
+                loginCard.classList.remove('animate-shake');
+                void loginCard.offsetWidth;
+                loginCard.classList.add('animate-shake');
+                playSoundEffect('wrong');
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            playSoundEffect('click');
+
+            gameState.studentClass = classInput;
+            gameState.studentId = idInput;
+
+            // 更新第 2 頁專屬歡迎詞
+            document.getElementById('welcome-student-banner').textContent = `歡迎你，${classInput}班 ${idInput}號同學！`;
+
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-difficulty').classList.remove('hidden');
+        }
+
+        // 第 2 頁 -> 第 1 頁：修改班別學號
+        function backToLoginPage() {
+            playSoundEffect('click');
+            document.getElementById('screen-difficulty').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
+        }
+
+        // 第 2 頁 -> 第 3 頁：選擇難度並開始 5 題隨機燈謎
+        function startGame(difficulty) {
+            playSoundEffect('click');
+
+            gameState = {
+                studentClass: gameState.studentClass,
+                studentId: gameState.studentId,
+                difficulty: difficulty,
+                questions: shuffleArray(RIDDLE_BANK).slice(0, TOTAL_QUESTIONS),
+                currentIndex: 0,
+                score: 0,
+                timeLeft: GAME_TIME_LIMIT,
+                totalTimeUsed: 0,
+                timerInterval: null,
+                normalSecondChanceUsed: false,
+                isAnswered: false,
+                history: [],
+                latestTimestamp: 0
+            };
+
+            // 切換至第 3 頁遊戲畫面
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-difficulty').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            document.getElementById('badge-student-info').textContent = `${gameState.studentClass}班 ${gameState.studentId}號`;
+            document.getElementById('badge-difficulty').textContent = DIFFICULTY_LABELS[difficulty];
+            document.getElementById('display-score').textContent = '0';
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(gameState.timerInterval);
+            const currentQ = gameState.questions[gameState.currentIndex];
+            
+            gameState.timeLeft = GAME_TIME_LIMIT;
+            gameState.normalSecondChanceUsed = false;
+            gameState.isAnswered = false;
+
+            // 更新頂部題號與題目資訊
+            document.getElementById('badge-question-num').textContent = `第 ${gameState.currentIndex + 1} / ${TOTAL_QUESTIONS} 題`;
+            document.getElementById('riddle-category').textContent = currentQ.category;
+            document.getElementById('riddle-question').textContent = currentQ.question;
+            document.getElementById('riddle-hint').textContent = `💡 提示：${currentQ.hint}`;
+            document.getElementById('mascot-speech').textContent = getRandomItem(ENCOURAGEMENTS.start);
+            // 隱藏回饋區與空輸入警告
+            document.getElementById('area-feedback').classList.add('hidden');
+            document.getElementById('short-empty-warning').classList.add('hidden');
+
+            // 根據難度顯示對應作答介面
+            const areaShort = document.getElementById('area-short-answer');
+            const areaMC = document.getElementById('area-multiple-choice');
+
+            if (gameState.difficulty === 'easy') {
+                // 簡單：兩個選項的選擇題
+                areaShort.classList.add('hidden');
+                areaMC.classList.remove('hidden');
+                renderOptions(currentQ, 2);
+            } else if (gameState.difficulty === 'normal') {
+                // 普通：開始是簡答題
+                areaMC.classList.add('hidden');
+                areaShort.classList.remove('hidden');
+                const inputEl = document.getElementById('input-short-answer');
+                inputEl.value = '';
+                inputEl.disabled = false;
+                document.getElementById('btn-submit-short').disabled = false;
+                setTimeout(() => inputEl.focus(), 100);
+            } else {
+                // 噩夢：純簡答題
+                areaMC.classList.add('hidden');
+                areaShort.classList.remove('hidden');
+                const inputEl = document.getElementById('input-short-answer');
+                inputEl.value = '';
+                inputEl.disabled = false;
+                document.getElementById('btn-submit-short').disabled = false;
+                setTimeout(() => inputEl.focus(), 100);
+            }
+
+            // 啟動 45 秒計時器
+            updateTimerUI();
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                gameState.totalTimeUsed++;
+                updateTimerUI();
+
+                if (gameState.timeLeft === 10 && !gameState.isAnswered) {
+                    document.getElementById('mascot-speech').textContent = getRandomItem(ENCOURAGEMENTS.lowTime);
+                }
+                if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+                    playSoundEffect('tick');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timerText = document.getElementById('timer-text');
+            const timerBar = document.getElementById('timer-bar');
+            const pct = Math.max(0, (gameState.timeLeft / GAME_TIME_LIMIT) * 100);
+
+            timerText.textContent = `${gameState.timeLeft} 秒`;
+            timerBar.style.width = `${pct}%`;
+
+            if (gameState.timeLeft > 20) {
+                timerBar.className = 'h-full bg-[#06D6A0] rounded-full transition-all duration-300';
+                timerText.className = 'text-base sm:text-lg text-[#06D6A0]';
+            } else if (gameState.timeLeft > 10) {
+                timerBar.className = 'h-full bg-[#FFD166] rounded-full transition-all duration-300';
+                timerText.className = 'text-base sm:text-lg text-[#FF8C42]';
+            } else {
+                timerBar.className = 'h-full bg-[#FF4D4D] rounded-full transition-all duration-300';
+                timerText.className = 'text-base sm:text-lg text-[#FF4D4D] animate-pulse';
+            }
+        }
+
+        /* ==========================================================================
+           6. 選項生成與答案判定邏輯
+           ========================================================================== */
+        function renderOptions(questionObj, optionCount) {
+            const areaMC = document.getElementById('area-multiple-choice');
+            areaMC.innerHTML = '';
+
+            // 確保包含正確答案，並隨機抽取其他干擾項
+            const wrongChoices = shuffleArray(questionObj.options.filter(opt => opt !== questionObj.answer));
+            const selectedOptions = shuffleArray([questionObj.answer, ...wrongChoices.slice(0, optionCount - 1)]);
+
+            const labels = ['A', 'B', 'C', 'D'];
+            selectedOptions.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-cartoon bg-[#FFF8E7] hover:bg-[#FFD166] text-[#5A3A29] font-black p-4 rounded-2xl border-3 border-[#5A3A29] text-lg sm:text-xl flex items-center gap-3 cursor-pointer text-left';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-[#FF8C42] text-white flex items-center justify-center text-sm shrink-0 border-2 border-[#5A3A29]">${labels[idx]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => checkMultipleChoiceAnswer(optText, btn);
+                areaMC.appendChild(btn);
+            });
+        }
+
+        // 支援 Enter 鍵送出簡答
+        document.getElementById('input-short-answer').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !gameState.isAnswered) {
+                submitShortAnswer();
+            }
+        });
+
+        function normalizeText(str) {
+            return str.trim().replace(/[。，、！？\s.,!?]/g, '');
+        }
+
+        function submitShortAnswer() {
+            if (gameState.isAnswered) return;
+
+            const inputEl = document.getElementById('input-short-answer');
+            const warningEl = document.getElementById('short-empty-warning');
+            const userRaw = inputEl.value;
+            const cleaned = normalizeText(userRaw);
+
+            if (!cleaned) {
+                warningEl.classList.remove('hidden');
+                inputEl.classList.remove('animate-shake');
+                void inputEl.offsetWidth;
+                inputEl.classList.add('animate-shake');
+                inputEl.focus();
+                return;
+            }
+            warningEl.classList.add('hidden');
+
+            const currentQ = gameState.questions[gameState.currentIndex];
+            const isCorrect = currentQ.acceptAnswers.some(ans => normalizeText(ans) === cleaned);
+
+            if (isCorrect) {
+                finalizeQuestion(true, userRaw);
+            } else {
+                // 普通模式：第一次答錯時，出現四個選項給第二次機會！
+                if (gameState.difficulty === 'normal' && !gameState.normalSecondChanceUsed) {
+                    gameState.normalSecondChanceUsed = true;
+                    playSoundEffect('wrong');
+
+                    const riddleCard = document.getElementById('riddle-card');
+                    riddleCard.classList.remove('animate-shake');
+                    void riddleCard.offsetWidth;
+                    riddleCard.classList.add('animate-shake');
+
+                    document.getElementById('mascot-speech').textContent = getRandomItem(ENCOURAGEMENTS.secondChance);
+                    document.getElementById('area-short-answer').classList.add('hidden');
+                    document.getElementById('area-multiple-choice').classList.remove('hidden');
+                    renderOptions(currentQ, 4);
+                } else {
+                    // 噩夢模式答錯直接結束該題
+                    finalizeQuestion(false, userRaw);
+                }
+            }
+        }
+
+        function checkMultipleChoiceAnswer(selectedText, btnElement) {
+            if (gameState.isAnswered) return;
+            const currentQ = gameState.questions[gameState.currentIndex];
+            const isCorrect = (selectedText === currentQ.answer);
+
+            // 標記按鈕顏色
+            const allBtns = document.querySelectorAll('#area-multiple-choice button');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.textContent.includes(currentQ.answer)) {
+                    b.classList.remove('bg-[#FFF8E7]', 'hover:bg-[#FFD166]');
+                    b.classList.add('bg-[#06D6A0]', 'text-white');
+                }
+            });
+
+            if (!isCorrect && btnElement) {
+                btnElement.classList.remove('bg-[#FFF8E7]', 'hover:bg-[#FFD166]');
+                btnElement.classList.add('bg-[#FF4D4D]', 'text-white');
+            }
+
+            finalizeQuestion(isCorrect, selectedText);
+        }
+
+        function handleTimeout() {
+            if (gameState.isAnswered) return;
+            finalizeQuestion(false, '（超時未作答）', true);
+        }
+
+        function finalizeQuestion(isCorrect, userAnswer, isTimeout = false) {
+            gameState.isAnswered = true;
+            clearInterval(gameState.timerInterval);
+
+            const currentQ = gameState.questions[gameState.currentIndex];
+            const inputEl = document.getElementById('input-short-answer');
+            inputEl.disabled = true;
+            document.getElementById('btn-submit-short').disabled = true;
+
+            const feedbackArea = document.getElementById('area-feedback');
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackAnswer = document.getElementById('feedback-answer');
+
+            if (isCorrect) {
+                gameState.score += POINTS_PER_Q;
+                document.getElementById('display-score').textContent = gameState.score;
+                playSoundEffect('correct');
+
+                document.getElementById('mascot-speech').textContent = getRandomItem(ENCOURAGEMENTS.correct);
+                feedbackBox.className = 'p-4 rounded-2xl border-3 border-[#5A3A29] mb-4 font-bold bg-[#06D6A0]/25 text-[#5A3A29]';
+                feedbackTitle.innerHTML = '🎉 太棒了！答對加 20 分！';
+                feedbackAnswer.innerHTML = `謎底正是：<span class="text-[#D92626] font-black text-lg">【${currentQ.answer}】</span>`;
+            } else {
+                playSoundEffect('wrong');
+                const riddleCard = document.getElementById('riddle-card');
+                riddleCard.classList.remove('animate-shake');
+                void riddleCard.offsetWidth;
+                riddleCard.classList.add('animate-shake');
+
+                document.getElementById('mascot-speech').textContent = isTimeout 
+                    ? getRandomItem(ENCOURAGEMENTS.timeout) 
+                    : getRandomItem(ENCOURAGEMENTS.wrong);
+
+                feedbackBox.className = 'p-4 rounded-2xl border-3 border-[#5A3A29] mb-4 font-bold bg-[#FF4D4D]/15 text-[#5A3A29]';
+                feedbackTitle.innerHTML = isTimeout ? '⏰ 時間到囉！' : '💡 差一點點！';
+                feedbackAnswer.innerHTML = `正確謎底是：<span class="text-[#D92626] font-black text-lg">【${currentQ.answer}】</span>`;
+            }
+
+            // 記錄本題結果
+            gameState.history.push({
+                question: currentQ.question,
+                answer: currentQ.answer,
+                isCorrect: isCorrect
+            });
+
+            // 更新下一題按鈕文字
+            const nextBtn = document.getElementById('btn-next-question');
+            // 儲存成績到排行榜並渲染結算頁內嵌龍虎榜
+            saveScoreToLeaderboard();
+            renderInlineLeaderboard('all');
+        }
+
+        // 第 4 頁按鈕 1：同一位同學再玩一次（返回第 2 頁重新選難度）
+        function playAgainSameStudent() {
+            playSoundEffect('click');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-difficulty').classList.remove('hidden');
+        }
+
+        // 第 4 頁按鈕 2：切換同學（返回第 1 頁登入頁並清空輸入框）
+        function switchStudentToLogin() {
+            playSoundEffect('click');
+            document.getElementById('input-class').value = '';
+            document.getElementById('input-student-id').value = '';
+            document.getElementById('start-error-msg').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           8. 排行榜資料儲存與篩選 (內建預設範例 + 玩家即時紀錄)
+           ========================================================================== */
+        const STORAGE_KEY = 'lantern_riddle_leaderboard_v1';
+
+        function getLeaderboardData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    return JSON.parse(raw);
+                }
+            } catch (e) {}
+
+            // 初始示範榜單，讓學生一開始打開排行榜就有競爭目標
+            const initialData = [
+                { studentClass: '4A', studentId: '8', difficulty: 'nightmare', score: 80, time: 65, timestamp: Date.now() - 3600000 },
+                { studentClass: '3B', studentId: '15', difficulty: 'normal', score: 100, time: 52, timestamp: Date.now() - 7200000 },
+                { studentClass: '3A', studentId: '3', difficulty: 'easy', score: 100, time: 28, timestamp: Date.now() - 10800000 }
+            ];
+            saveLeaderboardData(initialData);
+            return initialData;
+        }
+
+        function saveLeaderboardData(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function saveScoreToLeaderboard() {
+            const list = getLeaderboardData();
+            const now = Date.now();
+            gameState.latestTimestamp = now;
+            list.push({
+                studentClass: gameState.studentClass,
+                studentId: gameState.studentId,
+                difficulty: gameState.difficulty,
+                score: gameState.score,
+                time: gameState.totalTimeUsed,
+                timestamp: now
+            });
+            saveLeaderboardData(list);
+        }
+
+        function showLeaderboardModal() {
+            playSoundEffect('click');
+            document.getElementById('modal-leaderboard').classList.remove('hidden');
+            filterLeaderboard('all');
+        }
+
+        function closeLeaderboardModal() {
+            playSoundEffect('click');
+            document.getElementById('modal-leaderboard').classList.add('hidden');
+        }
+
+        // 渲染第 4 頁結算畫面中的內嵌龍虎榜
+        function renderInlineLeaderboard(diffFilter) {
+            document.querySelectorAll('.inline-lb-tab').forEach(tab => {
+                tab.classList.remove('bg-[#FF8C42]', 'text-white');
+                tab.classList.add('text-[#5A3A29]');
+            });
+            const activeTab = document.getElementById(`inline-tab-${diffFilter}`);
+            if (activeTab) {
+                activeTab.classList.add('bg-[#FF8C42]', 'text-white');
+                activeTab.classList.remove('text-[#5A3A29]');
+            }
+
+            let list = getLeaderboardData();
+            if (diffFilter !== 'all') {
+                list = list.filter(item => item.difficulty === diffFilter);
+            }
+
+            list.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+
+            const tbody = document.getElementById('inline-leaderboard-body');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-[#7A5642]">暫無此難度紀錄，快來挑戰吧！</td></tr>`;
+                return;
+            }
+
+            const diffBadgeMap = {
+                easy: '<span class="bg-[#06D6A0]/25 text-[#5A3A29] px-2 py-0.5 rounded-full text-xs">🌱簡單</span>',
+                normal: '<span class="bg-[#FFD166]/45 text-[#5A3A29] px-2 py-0.5 rounded-full text-xs">⭐普通</span>',
+                nightmare: '<span class="bg-[#FF4D4D]/20 text-[#D92626] px-2 py-0.5 rounded-full text-xs">🔥噩夢</span>'
+            };
+
+            list.slice(0, 20).forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                const isJustPlayed = (gameState.latestTimestamp && entry.timestamp === gameState.latestTimestamp);
+                tr.className = isJustPlayed ? 'bg-[#FFD166]/45 font-black' : 'hover:bg-[#FFF8E7]';
+
+                let rankDisplay = `<span class="text-[#7A5642]">${index + 1}</span>`;
+                if (index === 0) rankDisplay = '🥇';
+                else if (index === 1) rankDisplay = '🥈';
+                else if (index === 2) rankDisplay = '🥉';
+
+                tr.innerHTML = `
+                    <td class="py-2 px-2">${rankDisplay}</td>
+                    <td class="py-2 px-2 text-[#5A3A29]">${entry.studentClass} 班</td>
+                    <td class="py-2 px-2 text-[#5A3A29]">${entry.studentId} 號 ${isJustPlayed ? '<span class="text-[10px] bg-[#FF4D4D] text-white px-1.5 py-0.5 rounded-full ml-1">最新</span>' : ''}</td>
+                    <td class="py-2 px-2">${diffBadgeMap[entry.difficulty] || ''}</td>
+                    <td class="py-2 px-2 text-right font-black text-[#FF4D4D]">${entry.score} 分</td>
+                    <td class="py-2 px-2 text-right text-xs text-[#7A5642]">${entry.time} 秒</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterLeaderboard(diffFilter) {
+            // 更新頁籤樣式
+            document.querySelectorAll('.lb-tab').forEach(tab => {
+                tab.classList.remove('bg-[#FF8C42]', 'text-white');
+                tab.classList.add('text-[#5A3A29]');
+            });
+            const activeTab = document.getElementById(`tab-${diffFilter}`);
+            if (activeTab) {
+                activeTab.classList.add('bg-[#FF8C42]', 'text-white');
+                activeTab.classList.remove('text-[#5A3A29]');
+            }
+
+            let list = getLeaderboardData();
+            if (diffFilter !== 'all') {
+                list = list.filter(item => item.difficulty === diffFilter);
+            }
+
+            // 排序規則：分數高者優先；同分則用時短者優先
+            list.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+
+            const tbody = document.getElementById('leaderboard-body');
+            const emptyEl = document.getElementById('leaderboard-empty');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            const diffBadgeMap = {
+                easy: '<span class="bg-[#06D6A0]/25 text-[#5A3A29] px-2 py-0.5 rounded-full text-xs">🌱 簡單</span>',
+                normal: '<span class="bg-[#FFD166]/45 text-[#5A3A29] px-2 py-0.5 rounded-full text-xs">⭐ 普通</span>',
+                nightmare: '<span class="bg-[#FF4D4D]/20 text-[#D92626] px-2 py-0.5 rounded-full text-xs">🔥 噩夢</span>'
+            };
+
+            list.slice(0, 30).forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                const isJustPlayed = (gameState.latestTimestamp && entry.timestamp === gameState.latestTimestamp);
+                tr.className = isJustPlayed ? 'bg-[#FFD166]/40' : 'hover:bg-[#FFF8E7]';
+
+                let rankDisplay = `<span class="text-[#7A5642]">${index + 1}</span>`;
+                if (index === 0) rankDisplay = '🥇';
+                else if (index === 1) rankDisplay = '🥈';
+                else if (index === 2) rankDisplay = '🥉';
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-2 text-base sm:text-lg">${rankDisplay}</td>
+                    <td class="py-2.5 px-2 text-[#5A3A29]">${entry.studentClass} 班</td>
+                    <td class="py-2.5 px-2 text-[#5A3A29]">${entry.studentId} 號</td>
+                    <td class="py-2.5 px-2">${diffBadgeMap[entry.difficulty] || ''}</td>
+                    <td class="py-2.5 px-2 text-right font-black text-[#FF4D4D]">${entry.score} 分</td>
+                    <td class="py-2.5 px-2 text-right text-xs sm:text-sm text-[#7A5642]">${entry.time} 秒</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* ==========================================================================
+           9. 勝利彩帶特效
+           ========================================================================== */
+        function launchConfetti() {
+            const colors = ['#FF4D4D', '#FFD166', '#06D6A0', '#4CC9F0', '#FF8C42'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                piece.style.animationDuration = (Math.random() * 2 + 1.8) + 's';
+                piece.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4500);
+            }
+        }
+    </script>
+</body>
+</html>
